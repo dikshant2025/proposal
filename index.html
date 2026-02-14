@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>💬 Us</title>
+  <style>
+    :root{
+      --bg1:#0b0f19; --bg2:#111827;
+      --card: rgba(255,255,255,.06);
+      --border: rgba(255,255,255,.10);
+      --text:#e5e7eb; --muted:#94a3b8;
+      --me:#ff2d55; --them: rgba(255,255,255,.10);
+      --btnA:#22c55e; --btnB:#334155;
+      --shadow: 0 18px 60px rgba(0,0,0,.35);
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; min-height:100vh;
+      display:flex; align-items:center; justify-content:center;
+      padding:18px;
+      background:
+        radial-gradient(1200px 800px at 15% 0%, rgba(255,45,85,.18), transparent 55%),
+        radial-gradient(1200px 800px at 85% 10%, rgba(34,197,94,.14), transparent 55%),
+        linear-gradient(180deg,var(--bg1),var(--bg2));
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+      color:var(--text);
+    }
+    .shell{
+      width:min(440px, 96vw);
+      height:min(860px, 92vh);
+      border-radius:26px;
+      background: rgba(255,255,255,.03);
+      border:1px solid rgba(255,255,255,.08);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+      display:flex;
+      flex-direction:column;
+    }
+    .topbar{
+      padding:14px;
+      display:flex; align-items:center; gap:12px;
+      border-bottom:1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,.02));
+      backdrop-filter: blur(10px);
+    }
+    .avatar{
+      width:40px; height:40px; border-radius:999px;
+      background: radial-gradient(circle at top, #ff2d55, #8b5cf6);
+      box-shadow: 0 12px 30px rgba(0,0,0,.25);
+      flex:0 0 auto;
+    }
+    .meta{ min-width:0; }
+    .name{ font-weight:900; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .status{ font-size:12px; color:var(--muted); margin-top:2px; }
+
+    .chat{
+      flex:1;
+      overflow:auto;
+      padding:14px 12px 18px;
+      scroll-behavior:smooth;
+    }
+    .row{ display:flex; margin:10px 0; }
+    .left{ justify-content:flex-start; }
+    .right{ justify-content:flex-end; }
+
+    .bubble{
+      max-width:78%;
+      padding:10px 12px;
+      border-radius:18px;
+      font-size:15px;
+      line-height:1.28;
+      box-shadow: 0 12px 24px rgba(0,0,0,.22);
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .bubble.them{ background: var(--them); border-top-left-radius:10px; }
+    .bubble.me{ background: var(--me); border-top-right-radius:10px; }
+
+    .time{
+      font-size:11px;
+      color: rgba(255,255,255,.55);
+      margin:4px 10px 0;
+    }
+
+    .typing{ display:inline-block; min-width:44px; }
+    .dot{
+      display:inline-block; width:6px; height:6px; margin:0 2px;
+      border-radius:999px; background: rgba(255,255,255,.80);
+      animation:bounce 1.05s infinite;
+    }
+    .dot:nth-child(2){ animation-delay:.15s; }
+    .dot:nth-child(3){ animation-delay:.30s; }
+    @keyframes bounce{ 0%,80%,100%{ transform:translateY(0); opacity:.75; } 40%{ transform:translateY(-5px); opacity:1; } }
+
+    .controls{
+      padding:12px;
+      border-top:1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(17,24,39,.15), rgba(11,15,25,.92));
+      backdrop-filter: blur(10px);
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .btn{
+      flex:1;
+      border:1px solid rgba(255,255,255,.10);
+      border-radius:16px;
+      padding:12px 12px;
+      font-weight:900;
+      cursor:pointer;
+      user-select:none;
+      box-shadow: 0 12px 28px rgba(0,0,0,.25);
+      text-align:center;
+    }
+    .btnA{ background: linear-gradient(180deg, var(--btnA), #16a34a); color:#04110a; }
+    .btnB{ background: rgba(255,255,255,.08); color:var(--text); }
+    .btn:active{ transform: translateY(1px); }
+
+    .btn.disabled{
+      cursor:not-allowed;
+      opacity:.45;
+      filter: grayscale(0.2);
+      box-shadow:none;
+    }
+
+    .smallbar{
+      display:flex; justify-content:space-between;
+      padding:10px 12px 0;
+      color: rgba(255,255,255,.55);
+      font-size:12px;
+    }
+    .linkbtn{
+      background:none; border:0; color: rgba(255,255,255,.75);
+      cursor:pointer; text-decoration:underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="avatar"></div>
+      <div class="meta">
+        <div class="name" id="headerName">Sanu 💗</div>
+        <div class="status" id="headerStatus">choose a reply</div>
+      </div>
+    </div>
+
+    <div class="smallbar">
+      <div id="stepInfo">Step 1</div>
+      <button class="linkbtn" id="replay">Replay</button>
+    </div>
+
+    <div class="chat" id="chat"></div>
+
+    <div class="controls">
+      <button class="btn btnA" id="optA">Option A</button>
+      <button class="btn btnB" id="optB">Option B</button>
+    </div>
+  </div>
+
+<script>
+  /*************************************************************
+   * ✅ EDIT THIS SECTION ONLY
+   *************************************************************/
+
+  // Top title
+  const HEADER_NAME = "Sanu 😍"; // put her name/nickname if you want
+
+  /**
+   * Conversation nodes (like a story map).
+   * Each node shows ONE message bubble, then TWO reply options.
+   *
+   * id: unique step id
+   * who: "me" or "them" (bubble side + color)
+   * text: message shown at this step
+   * a/b: { label: button text, next: next node id, lockUntilEnd?: true }
+   *
+   * IMPORTANT:
+   * - To make the “YES-like” option unclickable until the end:
+   *   set lockUntilEnd: true on that option (at any steps you want).
+   * - At the final step, set next: null and lockUntilEnd: false (or omit) to unlock.
+   */
+
+  const NODES = {
+    s1: {
+      who: "me",
+      text: "Sanu, K gardai xau, free xau aaile? 🤗.",
+      a: { label: "Kina chaiyo, J gareni garxu ma 🙄", next: "s2" },
+      b: { label: "Hajur mero budu, ma yetikai basiraxu, timi?", next: "s6" }
+    },
+
+    s2: {
+      who: "me",
+      text: "Ea Hora, Na risauna mero puku, Sunana yeuta kura sodnu thiyo 👀.",
+      a: { label: "Sundina, maile vandeko xu dikshant, malai ta breakup chaiyo 😤", next: "s3" },
+      b: { label: "Ahh Vuka k Vukne ho 🙄", next: "s3" }
+    },
+
+    s3: {
+      who: "me",
+      text: "Sanu sorry, I know bela bela maa satauxu tara, I love you so much, Ma mero aabo ko Jindigi timi bina imagine nai garna sakdina, so please narisauna hai 😭",
+      a: { label: "Whatever 🙄", next: "s4" },
+      b: { label: "Chup sala Jhapali 😡", next: "s4" }
+    },
+
+    s4: {
+      who: "me",
+      text: "You are the best thing that happend to me in my life, tesaile maya not just for today but for forever, Will you be my Valentien? 🥰",
+      // “YES-like” option locked until the end:
+      a: { label: "No, I don't think dikshant we are meant to be together. Hami xuttim ani baru paxi destiny le milyo vane feri vetnu parxa, tei hoina ra kura 🙄", next: "s5" },
+      b: { label: "Sochnu parxa, timle malai maya nai gardaina.", next: "s5" }
+    },
+
+    s5: {
+      who: "me",
+      text: "Huhu 😭, hoina kya maya. please sanu I love you so much. I know hamro journey lamo xa, tara I promise maya, jasto situation aaye pani timro sath kaile xordne xaina. I Love You so much. Tai vayera feri sodxu. Will you be my valentine? 🥺",
+      a: { label: "K hereko kanxi, you don't have any other option 🤣", lockUntilEnd: true, next: null, },
+      b: { label: "Huss mero budu 😭, I love you more 🥰. Ma pani timi bina bachna sakdina. I will always be you valentine. 😘", next: null }
+    },
+
+    s6: {
+      who: "me",
+      text: "Ma pani yetikai basiraxu. Sunana yeuta kura sodnu thiyo 👀",
+      a: { label: "Hajur vanana mero sanu.", next: "s7" },
+      b: { label: "K vayo sanu vanana.", next: "" }
+    },
+
+    s7: {
+      who: "me",
+      text: "I love you so much maya, I am really thankfull to god ki timilai mero jindagi ma lyako ma. tesaile I wannt to ask you. Will be my valentine for today and forever? 🥰", 
+      a: { label: "Huss maya😍 , Ma sadhai timro ani timro matrai ho. I will be you valentine 😘", next: null},
+      b: { label: "Nai 🙄", next: "s8" }
+    },
+
+    s8: {
+      who: "me",
+      text: "Sanu Na jiskana, please seriously  answer garana, Will you be my valentine 😭",
+      // FINAL step: unlock the special option by NOT locking it.
+      a: { label: "I dont think aarko option chainxa hola 🤣", next: null, lockUntilEnd: true },   // This is now clickable at the end
+      b: { label: "Huss mero budu, mero mutu ko tukra lai ma kasari nai vannu. I love you more maya. I will be you valentine 🥰", next: null }
+    }
+  };
+
+  // Which option is the “special/Yes-like” one?
+  // If true: option A is treated as the lockable one. If false, option B is.
+  const SPECIAL_IS_A = true;
+
+  // Typing animation time
+  const TYPING_MS = 650;
+
+  /*************************************************************
+   * App logic
+   *************************************************************/
+  const chat = document.getElementById("chat");
+  const optA = document.getElementById("optA");
+  const optB = document.getElementById("optB");
+  const replay = document.getElementById("replay");
+  const headerName = document.getElementById("headerName");
+  const headerStatus = document.getElementById("headerStatus");
+  const stepInfo = document.getElementById("stepInfo");
+
+  headerName.textContent = HEADER_NAME;
+
+  let currentId = "s1";
+  let history = [];
+  let stepCount = 0;
+
+  function nowTime(){
+    const d = new Date();
+    let h = d.getHours(), m = d.getMinutes();
+    const ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12; if(h === 0) h = 12;
+    m = String(m).padStart(2,"0");
+    return `${h}:${m} ${ampm}`;
+  }
+  function escapeHtml(str){
+    return str
+      .replaceAll("&","&amp;")
+      .replaceAll("<","&lt;")
+      .replaceAll(">","&gt;")
+      .replaceAll("\n","<br/>");
+  }
+  function addBubble(who, html, showTime=true){
+    const row = document.createElement("div");
+    row.className = "row " + (who === "me" ? "right" : "left");
+    const bubble = document.createElement("div");
+    bubble.className = "bubble " + (who === "me" ? "me" : "them");
+    bubble.innerHTML = html;
+    row.appendChild(bubble);
+    chat.appendChild(row);
+
+    if(showTime){
+      const t = document.createElement("div");
+      t.className = "time";
+      t.textContent = nowTime();
+      chat.appendChild(t);
+    }
+
+    chat.scrollTop = chat.scrollHeight;
+    return bubble;
+  }
+  function typingIndicator(who){
+    return addBubble(who, `<span class="typing">
+      <span class="dot"></span><span class="dot"></span><span class="dot"></span>
+    </span>`, false);
+  }
+
+  function isFinal(id){
+    const node = NODES[id];
+    return !node || (!node.a?.next && !node.b?.next);
+  }
+
+  function updateButtons(node){
+    optA.textContent = node.a.label;
+    optB.textContent = node.b.label;
+
+    // Lock rule: only lock the SPECIAL option until the final node.
+    const lockA = (SPECIAL_IS_A && node.a.lockUntilEnd);
+    const lockB = (!SPECIAL_IS_A && node.b.lockUntilEnd);
+
+
+    setBtnState(optA, !lockA);
+    setBtnState(optB, !lockB);
+
+    headerStatus.textContent = atEnd ? "💗" : "choose a reply";
+  }
+
+  function setBtnState(btn, enabled){
+    btn.disabled = !enabled;
+    btn.classList.toggle("disabled", !enabled);
+  }
+
+  async function renderNode(id){
+    const node = NODES[id];
+    if(!node) return;
+
+    stepCount++;
+    stepInfo.textContent = `Step ${stepCount}`;
+
+    // simulate typing
+    const typing = typingIndicator(node.who);
+    await new Promise(r => setTimeout(r, TYPING_MS));
+    typing.parentElement.remove();
+
+    // message bubble
+    addBubble(node.who, escapeHtml(node.text));
+
+    updateButtons(node);
+  }
+
+  async function choose(which){
+    const node = NODES[currentId];
+    if(!node) return;
+
+    const choice = which === "a" ? node.a : node.b;
+
+    // If button is disabled, do nothing
+    const btn = (which === "a") ? optA : optB;
+    if(btn.disabled) return;
+
+    // Add her “reply” bubble (on left) so it feels like she responded
+    addBubble("them", escapeHtml(choice.label));
+
+    // Move to next
+    if(choice.next){
+      history.push(currentId);
+      currentId = choice.next;
+      await renderNode(currentId);
+    } else {
+      // End state
+      headerStatus.textContent = "end 💞";
+      setBtnState(optA, false);
+      setBtnState(optB, false);
+    }
+  }
+
+  function reset(){
+    chat.innerHTML = "";
+    currentId = "s1";
+    history = [];
+    stepCount = 0;
+    setBtnState(optA, true);
+    setBtnState(optB, true);
+    renderNode(currentId);
+  }
+
+  optA.addEventListener("click", ()=> choose("a"));
+  optB.addEventListener("click", ()=> choose("b"));
+  replay.addEventListener("click", reset);
+
+  // start
+  reset();
+</script>
+</body>
+</html>
